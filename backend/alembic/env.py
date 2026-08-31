@@ -5,9 +5,9 @@ from sqlalchemy import pool
 
 from alembic import context
 
-from src.config import settigs
-from src.models.users import Users
-from src.database import Base
+from backend.src.config import settigs
+from backend.src.models.users import Users
+from backend.src.database import Base
 
 
 config = context.config
