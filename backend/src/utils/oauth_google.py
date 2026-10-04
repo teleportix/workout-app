@@ -7,7 +7,7 @@ def generate_google_oauth_redirect_uri():
     
     query_parameters = {
         "client_id": settings.OAUTH_GOOGLE_CLIENT_ID,
-        "redirect_uri": settings.OAUTH_GOOGLE_REDIRECT_URI,
+        "redirect_uri": "http://localhost:3000/auth/google",
         "response_type": "code",
         "scope": " ".join([
             "openid",
