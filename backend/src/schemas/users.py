@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Mapped, mapped_column
 
-from backend.src.database import Base
+from src.database import Base
 
 
 class Users(Base):
