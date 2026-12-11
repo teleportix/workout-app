@@ -1,104 +1,121 @@
-
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import {
-  LoaderCircle,
-  CheckCircle2,
-  AlertCircle,
-} from "lucide-react";
-
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import {useEffect, useRef, useState} from "react";
+import {useNavigate, Link} from "react-router-dom";
+import { LoaderCircle, CircleCheck, CircleX} from "lucide-react";
 import axios from "axios";
 
+import {Card, CardTitle, CardDescription} from "@/components/ui/card";
+
 export default function OAuthCallbackPage() {
-  const [status, setStatus] = useState("loading");
-  const navigate = useNavigate();
+    const [status, setStatus] = useState("loading");
+    const [userName, setUserName] = useState(null);
 
-  useEffect(() => {
-    async function handleCallback() {
+    const navigate = useNavigate();
+    const started = useRef(false);
 
-      const params = new URLSearchParams(window.location.search);
-      const code = params.get("code");
-      console.log(`code is = ${code}`);
+    useEffect(() => {
+        if (started.current) return;
+        started.current = true;
 
-      if (code){
-        await axios.post(`${import.meta.env.VITE_API_URL}/auth/google/callback`, {code})
-      }else{
-        setStatus("error");
-      }
-    }
+        async function handleCallback() {
+            const params = new URLSearchParams(window.location.search);
 
-    handleCallback();
-  }, [navigate]);
+            const code = params.get("code");
+            const error = params.get("error");
 
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="items-center text-center space-y-2">
-          <div className="flex size-14 items-center justify-center rounded-full bg-muted">
-            {status === "loading" && (
-              <LoaderCircle className="size-7 animate-spin text-primary" />
-            )}
+            if (error || !code) {
+                setStatus("error");
+                return;
+            }
 
-            {status === "success" && (
-              <CheckCircle2 className="size-7 text-green-600" />
-            )}
+            try {
+                const response = await axios.post(`${import.meta.env.VITE_API_URL}/auth/google/callback`, {code}).then((response) => {
+                    setUserName(`${response.data}`.trim())
+                })
 
-            {status === "error" && (
-              <AlertCircle className="size-7 text-destructive" />
-            )}
-          </div>
+                setStatus("success");
 
-          <CardTitle>
-            {status === "loading" && "Completing sign-in"}
-            {status === "success" && "Successfully signed in!"}
-            {status === "error" && "Authentication failed"}
-          </CardTitle>
+                setTimeout(() => {
+                    navigate("/home", {replace: true});
+                }, 2000);
 
-          <CardDescription>
-            {status === "loading" &&
-              "Please wait while we authenticate your account."}
+            } catch (error) {
+                console.error("Google authentication failed:", error);
+                setStatus("error");
+            }
+        }
 
-            {status === "success" &&
-              "Your account is ready. Redirecting you to your dashboard..."}
+        handleCallback();
+    }, [navigate]);
 
-            {status === "error" &&
-              "We couldn't complete your Google sign-in. Please try again."}
-          </CardDescription>
-        </CardHeader>
 
-        {status === "error" && (
-          <CardContent>
-            <Button
-              className="w-full"
-              onClick={() => navigate("/login", { replace: true })}
-            >
-              Back to login
-            </Button>
-          </CardContent>
-        )}
-      </Card>
-    </main>
-  );
+    const title = {
+        loading: "Completing sign-in...",
+        success: userName ? `Welcome, ${userName}!` : "Successfully signed in!",
+        error: "Authentication failed",
+    };
+
+    const description = {
+        loading: "Please wait while we securely authenticate your account.",
+        success: "Your account is ready. Redirecting you to your dashboard.",
+        error: "We couldn't complete your Google sign-in. Please try again.",
+    };
+
+    return (
+
+
+        <main className="flex min-h-screen items-center justify-center bg-background p-6">
+            <Card
+                className="flex min-h-[280px] w-full max-w-[440px] flex-col items-center justify-center gap-8 rounded-3xl border bg-card px-8 py-10 shadow-sm">
+
+                {/* Authentication status */}
+                <div className="flex w-full flex-col items-center gap-5 text-center">
+
+                    {status === "loading" && (
+                        <LoaderCircle className="size-10 animate-spin text-muted-foreground"/>
+                    )}
+
+                    {status === "success" && (
+                        <CircleCheck className="size-10 text-green-600" strokeWidth={1.8}/>
+                    )}
+
+                    {status === "error" && (
+                        <CircleX className="size-10 text-destructive" strokeWidth={1.8}/>
+                    )}
+
+                    <div className="space-y-2">
+                        <CardTitle className="text-xl font-semibold">
+                            {title[status]}
+                        </CardTitle>
+
+                        <CardDescription className="text-sm leading-relaxed">
+                            {description[status]}
+                        </CardDescription>
+                    </div>
+                </div>
+
+                {/* Bottom message */}
+                <div className="text-center text-sm text-muted-foreground">
+                    {status === "loading" && (
+                        "You will be redirected automatically."
+                    )}
+
+                    {status === "success" && (
+                        "Welcome to Workout App!"
+                    )}
+
+                    {status === "error" && (
+                        <Link
+                            to="/"
+                            className="underline underline-offset-4 transition-colors hover:text-primary"
+                        >
+                            Return to homepage
+                        </Link>
+                    )}
+                </div>
+
+            </Card>
+        </main>
+
+
+    );
 }
-
-// export default function GoogleCallbackPage() {
-//     useEffect(() => {
-//         const queryParams = new URLSearchParams(window.location.search)
-//
-//         const code = queryParams.get("code")
-//
-//         if (code) {
-//             axios.post(`${import.meta.env.VITE_API_URL}`, code)
-//         } else {
-//
-//         }
-//     }, []);
-// }
