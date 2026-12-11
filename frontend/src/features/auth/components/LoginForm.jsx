@@ -10,13 +10,14 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 
+
 export function LoginForm({
   className,
   ...props
 }) {
 
   function handleGoogleLogin() {
-    window.location.href = "http://localhost:8000/authgoogle/url"
+    window.location.href = `${import.meta.env.VITE_API_URL}/auth/google/url`
   }
   return (
     <form className={cn("flex flex-col gap-6", className)} {...props}>
